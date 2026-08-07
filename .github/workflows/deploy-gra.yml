@@ -35,8 +35,9 @@ jobs:
 
       - run: npm run build:gra
 
-      # enablement: true — włącza Pages przy pierwszym uruchomieniu,
-      # bez wchodzenia w ustawienia repozytorium.
+      # Uwaga: Pages trzeba raz włączyć ręcznie w Settings → Pages →
+      # Source: GitHub Actions. Token workflow nie ma uprawnień, żeby
+      # utworzyć stronę samodzielnie (Resource not accessible by integration).
       - uses: actions/configure-pages@v5
         with:
           enablement: true
