@@ -35,7 +35,11 @@ jobs:
 
       - run: npm run build:gra
 
+      # enablement: true — włącza Pages przy pierwszym uruchomieniu,
+      # bez wchodzenia w ustawienia repozytorium.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
