@@ -30,6 +30,14 @@ zostaje bez zmian — gra to niezależny punkt wejścia w buildzie.
   pudło = kolej przechodzi na przeciwnika. Wygrywa ten, kto ma więcej par.
 - Interfejs po polsku, zaprojektowany pod ekran telefonu.
 
+### Publikacja gry (GitHub Pages)
+
+Workflow `.github/workflows/deploy-gra.yml` buduje i publikuje **samą grę**
+(`npm run build:gra` → katalog `dist-gra`). Landing page nie trafia na Pages.
+
+Warunek jednorazowy: **Settings → Pages → Source: GitHub Actions**.
+Po włączeniu gra jest pod `https://<użytkownik>.github.io/MentalnyOdblok/`.
+
 ### Jak działa tryb online
 
 Zakładający pokój dostaje 4-znakowy kod (i przycisk „Wyślij zaproszenie” z linkiem
