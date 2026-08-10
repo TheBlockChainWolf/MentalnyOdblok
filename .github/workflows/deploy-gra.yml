@@ -1,13 +1,22 @@
-name: Deploy gra (GitHub Pages)
+name: Deploy gra pamięciowa (GitHub Pages)
 
-# Publikuje WYŁĄCZNIE podstronę z grą (katalog dist-gra).
-# Landing page nie jest kopiowana na Pages.
+# Publikuje WYŁĄCZNIE projekt z katalogu gra-pamieciowa/.
+# Landing page (katalog główny) nie jest w ogóle budowana ani kopiowana.
+#
+# Uwaga: workflow musi leżeć w .github/workflows w katalogu głównym repo —
+# GitHub nie czyta workflowów z podkatalogów projektu.
+#
+# Warunek jednorazowy: Settings → Pages → Source: GitHub Actions.
+# Token workflow nie ma uprawnień, żeby włączyć Pages samodzielnie.
 
 on:
   push:
     branches:
       - main
       - claude/memory-card-game-nck25a
+    paths:
+      - 'gra-pamieciowa/**'
+      - '.github/workflows/deploy-gra.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,10 +24,13 @@ permissions:
   pages: write
   id-token: write
 
-# Nie przerywamy wdrożenia, które już trwa.
 concurrency:
   group: pages
   cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: gra-pamieciowa
 
 jobs:
   build:
@@ -30,21 +42,17 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: gra-pamieciowa/package-lock.json
 
       - run: npm ci
 
-      - run: npm run build:gra
+      - run: npm run build
 
-      # Uwaga: Pages trzeba raz włączyć ręcznie w Settings → Pages →
-      # Source: GitHub Actions. Token workflow nie ma uprawnień, żeby
-      # utworzyć stronę samodzielnie (Resource not accessible by integration).
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-gra
+          path: gra-pamieciowa/dist
 
   deploy:
     needs: build

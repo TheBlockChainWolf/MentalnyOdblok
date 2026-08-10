@@ -131,7 +131,8 @@ export function usePeer({ onMessage, onConnected }: UsePeerOptions) {
       setError(null);
       setStatus('connecting');
 
-      const peer = new Peer(peerOptions);
+      // Gość dostaje losowe id od brokera — stąd wywołanie bez pierwszego argumentu.
+      const peer = peerOptions ? new Peer(peerOptions) : new Peer();
       peerRef.current = peer;
 
       peer.on('open', () => {

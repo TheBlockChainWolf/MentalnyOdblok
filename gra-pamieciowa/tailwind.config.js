@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  // Landing page nadal korzysta z Tailwind CDN — kompilujemy tylko podstronę z grą.
-  content: ['./gra.html', './game/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
