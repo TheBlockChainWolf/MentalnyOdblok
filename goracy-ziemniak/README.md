@@ -2,9 +2,14 @@
 
 ## Wersja na jeden telefon (bez serwera)
 
-Otwórz `telefon/index.html` w przeglądarce. Gracze podają sobie telefon. Nic nie trzeba instalować.
+Otwórz `telefon/index.html` w przeglądarce. Nic nie trzeba instalować.
+
+Gra z pytaniami: jedna osoba czyta pytanie i kręci bączkiem, a gracze po kolei odpowiadają na to samo
+pytanie i podają telefon dalej. Kto trzyma go, gdy bączek stanie, przesuwa pionek o 1 pole w stronę grilla.
 
 ## Wersja na wiele telefonów (z serwerem)
+
+Inne zasady: wyścig z kostką, bez pytań.
 
 Gra planszowa na telefony (2–8 graczy, każdy na swoim). Komputer jest serwerem.
 
