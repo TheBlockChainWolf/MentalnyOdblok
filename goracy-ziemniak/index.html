@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1712"><title>Gorący Ziemniak</title>
+<style>
+*{box-sizing:border-box;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{height:100dvh;background:#2b1712;color:#fff3dc;font:16px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+section{height:100%;max-width:520px;margin:auto;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.mid{justify-content:center;align-items:center;text-align:center;gap:18px}
+.big{font-size:88px;line-height:1}h1{font-size:32px}
+button,input{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;min-height:52px}
+input{width:100%;max-width:300px;text-align:center;background:#fff3dc;color:#2b1712;user-select:text;-webkit-user-select:text}
+button{background:#ffb629;color:#2b1712}button:active{transform:scale(.97)}button:disabled{opacity:.35}
+.wide{width:100%;max-width:300px}.rules{font-size:15px;line-height:1.5;max-width:340px;color:#e5cbb0}
+.addr{font-size:28px;font-weight:700;color:#ffb629}
+#pl,#lp{display:flex;flex-wrap:wrap;gap:6px}#lp{justify-content:center}#lico{font-size:56px}#lobby{overflow:auto;justify-content:safe center;gap:12px}
+.p{background:#47291f;border-radius:10px;padding:3px 6px;font-size:13px;border:2px solid transparent}
+.p.h{border-color:#ffb629}.p.off,.p.dead{opacity:.45}
+#board{flex:1;min-height:0;display:grid;grid-template:repeat(8,1fr)/repeat(5,1fr);gap:4px}
+.f{position:relative;background:#47291f;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:20px;line-height:1;overflow:hidden}
+.f small{position:absolute;top:3px;left:5px;font-size:11px;color:#d9b999}
+.f .s{position:absolute;right:3px;bottom:3px;font-size:15px}
+.star{background:#6d5310}.fire{background:#7c2418}.ice{background:#1f4f6b}.hole{background:#150a07}.meta{background:#2f6b35}
+.f.cur{outline:3px solid #ffb629;outline-offset:-3px}
+#msg{text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600}
+#ctl{min-height:122px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:center}
+#to{display:flex;flex-wrap:wrap;gap:6px}#to button{flex:1 1 22%;min-width:0;min-height:44px;background:#ff7043;padding:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#to.many button{font-size:12px}#roll{padding:8px}#pl.many{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#pl.many .p{font-size:11px;padding:2px 4px;text-align:center}
+.hot{animation:hot .5s infinite alternate}@keyframes hot{to{background:#6b2013}}
+.boom{animation:boom .4s 4}@keyframes boom{50%{background:#d8341c}}
+@media(prefers-reduced-motion:reduce){.hot,.boom{animation:none}.hot{background:#5a1d12}}
+</style></head><body>
+<section id="desk" class="mid" hidden><div class="big">🥔</div><h1>Ta gra działa tylko na telefonie</h1><p>Połącz telefon z tym samym Wi-Fi i otwórz:</p><div id="addr" class="addr"></div></section>
+<section id="login" class="mid" hidden><div class="big">🥔🔥</div><h1>Gorący Ziemniak</h1>
+<input id="name" maxlength="12" placeholder="Twoje imię" aria-label="Twoje imię"><button id="join" class="wide">Dołącz</button><p id="err" role="alert"></p></section>
+<section id="lobby" class="mid" hidden><div class="big" id="lico">🥔</div><h1 id="lt"></h1><div id="lp"></div><button id="start" class="wide"></button>
+<p class="rules">Masz ziemniaka? Rzuć kostką 1–3 razy i podaj go dalej. Każdy rzut przybliża do mety, ale lont się pali i nikt nie wie, ile zostało. Wybuch: −1 życie i 5 pól w tył. Wygrywa pierwszy na polu 40 albo ostatni żywy.<br>⭐ +2 pola · 🕳️ −3 pola · ❄️ dłuższy lont · 🔥 krótszy lont</p></section>
+<section id="game" hidden><div id="pl"></div><div id="board"></div><div id="msg" aria-live="polite"></div>
+<div id="ctl"><button id="roll"></button><div id="to"></div><p id="wait"></p></div></section>
+<script>
+const $=i=>document.getElementById(i),SYM={star:'⭐',fire:'🔥',ice:'❄️',hole:'🕳️'};
+let token=localStorage.gzToken,es,S,prev={},ac,cool=0;
+const show=id=>['desk','login','lobby','game'].forEach(x=>$(x).hidden=x!==id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls||'';e.textContent=txt||'';return e};
+const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)});
+const act=(type,to)=>post('/act',{token,type,to}).catch(()=>{});
+function beep(f,d,type='square',v=.08){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+addEventListener('pointerup',()=>{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()});
+function connect(){
+  es?.close();es=new EventSource('/events?t='+token);
+  es.onmessage=e=>{S=JSON.parse(e.data);render()};
+  es.onerror=()=>{
+    if(!$('game').hidden)$('msg').textContent='Łączenie z serwerem…';
+    if(es.readyState===2)setTimeout(check,1000);
+  };
+}
+async function check(){ // wylogowujemy tylko, gdy serwer naprawdę nie zna gracza (np. po restarcie)
+  try{
+    const r=await post('/act',{token,type:'ping'});
+    if(r.status===404){es.close();localStorage.removeItem('gzToken');token=null;S=null;prev={};document.body.className='';return show('login')}
+    connect();
+  }catch{setTimeout(check,2000)}
+}
+$('join').onclick=async()=>{
+  $('err').textContent='';
+  try{const r=await post('/join',{name:$('name').value}),j=await r.json();
+    if(!r.ok)return $('err').textContent=j.error;
+    localStorage.gzName=$('name').value;localStorage.gzToken=token=j.token;connect();
+  }catch{$('err').textContent='Brak połączenia z serwerem'}
+};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+$('start').onclick=()=>act('start');
+$('roll').onclick=()=>{cool=Date.now()+1000;$('roll').disabled=true;act('roll');setTimeout(render,1050)};
+function render(){
+  if(!S||!token)return;
+  const me=S.players.find(p=>p.id===S.me),mine=S.phase==='play'&&S.holder===S.me;
+  if(S.phase==='boom'&&prev.phase!=='boom'){beep(60,1,'sawtooth',.3);navigator.vibrate?.(S.holder===S.me?[400,100,400]:200)}
+  if(mine&&!prev.mine){beep(700,.2);navigator.vibrate?.(120)}
+  prev={phase:S.phase,mine};
+  document.body.className=S.phase==='boom'?'boom':mine?'hot':'';
+  if(S.phase==='lobby'||S.phase==='end'){
+    const w=S.players.find(p=>p.id===S.winner),n=S.players.filter(p=>p.on).length;
+    $('lico').textContent=S.phase==='end'?'🏆':'🥔';
+    $('lt').textContent=S.phase==='end'?(w?w.name+' wygrywa!':'Koniec gry'):'Czekamy na graczy';
+    $('lp').replaceChildren(...S.players.map(p=>el('div','p'+(p.on?'':' off'),p.icon+' '+p.name+(p.id===S.me?' (ty)':''))));
+    $('start').disabled=n<2;$('start').textContent=n<2?'Potrzeba min. 2 graczy':S.phase==='end'?'Jeszcze raz':'Start ('+n+')';
+    return show('lobby');
+  }
+  show('game');
+  $('pl').replaceChildren(...S.players.map(p=>el('div','p'+(p.id===S.holder?' h':'')+(p.lives?'':' dead')+(p.on?'':' off'),
+    (p.id===S.holder?'🥔':'')+p.icon+' '+p.name+' '+(p.lives?'❤️'+p.lives:'☠️')+' · '+(p.pos||'start'))));
+  $('pl').className=$('to').className=S.players.length>4?'many':'';
+  const cells=[];
+  for(let r=7;r>=0;r--)for(let c=0;c<5;c++){ // wąż od dołu do góry
+    const n=r*5+(r%2?4-c:c)+1,t=S.fields[n],here=S.players.filter(p=>p.pos===n&&p.lives>0);
+    const f=el('div','f '+(n===S.meta?'meta':t||'')+(here.some(p=>p.id===S.holder)?' cur':''));
+    f.append(el('small','',''+n));
+    if(t||n===S.meta)f.append(el('span','s',t?SYM[t]:'🏁'));
+    here.forEach(p=>f.append(el('span','',p.icon)));cells.push(f);
+  }
+  $('board').replaceChildren(...cells);$('msg').textContent=S.msg;
+  const left=S.maxRolls-S.rolls;
+  $('roll').hidden=$('to').hidden=!mine;$('wait').hidden=mine;
+  $('roll').disabled=!left||Date.now()<cool;
+  $('roll').textContent=(S.die?'Wypadło '+S.die+' · ':'')+(left?'🎲 Rzuć (zostało '+left+')':'podaj dalej!');
+  $('to').replaceChildren(...S.players.filter(p=>p.id!==S.me&&p.lives>0).map(p=>{
+    const b=el('button','',(S.players.length>4?'':'🥔 ➜ ')+p.icon+' '+p.name);b.disabled=!S.rolls;b.onclick=()=>act('pass',p.id);return b}));
+  const h=S.players.find(p=>p.id===S.holder);
+  $('wait').textContent=S.phase==='boom'?'':!me.lives?'Odpadasz – kibicuj!':h?'Ziemniaka ma '+h.name+'…':'';
+}
+setInterval(()=>{if(S?.phase==='play'&&token)beep(S.holder===S.me?900:450,.04)},500);
+$('name').value=localStorage.gzName||'';
+if(!matchMedia('(any-pointer:coarse)').matches||Math.min(screen.width,screen.height)>600){
+  show('desk');fetch('/info').then(r=>r.json()).then(a=>$('addr').replaceChildren(...a.map(x=>el('div','',x))));
+}else if(token)connect();else show('login');
+</script></body></html>
