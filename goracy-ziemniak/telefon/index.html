@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Gorący ziemniak</title>
+<meta name="claude:search" content="Gorący ziemniak: gra planszowa na jeden telefon dla 2–8 osób. Gracze rzucają kostką, idą po planszy z 40 polami i podają sobie telefon, zanim wybuchnie ziemniak. Ciemnoczerwone tło, żółta plansza i rysunkowy ziemniak z lontem. Hot potato party board game, pass the phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{color-scheme:dark;background:#8f1d14;color:#fff4d6;font:500 17px/1.35 'Baloo 2',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overflow-x:clip}
+section{min-height:100%;max-width:480px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+h1{font-size:42px;font-weight:800;line-height:1;text-align:center}
+#menu{justify-content:safe center}#menu svg,#end svg{width:44%;align-self:center}
+button,input{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:46px;padding:6px 14px}
+button{background:#ffc72e;color:#4a0f08;box-shadow:0 4px 0 #c47a00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c47a00}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid #fff}
+.go{min-height:58px;font-size:21px}.alt{background:#6b120b;color:#fff4d6;box-shadow:none}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#names div{display:flex;background:#fff4d6;border-radius:14px;overflow:hidden;border-left:12px solid var(--c)}
+#names input{flex:1;width:100%;border-radius:0;background:none;color:#4a0f08;font-size:16px;padding:0 8px;user-select:text;-webkit-user-select:text}
+#names button{background:none;box-shadow:none;width:44px;padding:0}
+#rules{font-size:15px;text-align:center}
+#game{height:100%}
+#who{display:flex;align-items:center;gap:10px;background:var(--c);color:#1d0805;border-radius:18px;padding:6px 14px 6px 8px}
+#who svg{width:62px;flex:none}#who b{display:block;font-size:26px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}#who span{font-size:15px;font-weight:700}
+#board{position:relative;flex:1;min-height:210px;display:grid;grid-template:repeat(8,1fr)/repeat(5,1fr);gap:3px;background:#5f0f09;border-radius:16px;padding:0}
+#board i{font-style:normal;background:#ffdf8a;color:#7a3a08;border-radius:9px;padding:0 6px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:flex-start}
+#board i b{font-weight:800;align-self:flex-end}
+#board .up{background:#ffb01f}#board .down{background:#3a0a06;color:#ffdf8a}#board .cold{background:#9fdcf2;color:#0d4258}#board .fire{background:#ff6a3d;color:#3a0a06}#board .goal{background:#fff;color:#8f1d14}
+.pawn{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--c);border:2px solid #fff;color:#1d0805;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 3px 0 #0005;transition:left .4s,top .4s}
+.pawn.on{z-index:2;outline:3px solid #1d0805}
+#lives{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:700;justify-content:center}
+#lives span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:5px}
+#lives .out{opacity:.45;text-decoration:line-through}
+#msg{text-align:center;font-weight:700;min-height:23px}
+#to{display:flex;flex-wrap:wrap;gap:8px}#to button{flex:1 1 22%;background:var(--c);color:#1d0805;box-shadow:0 4px 0 #0005;padding:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#hint{text-align:center;font-size:15px}
+#boom,#end{position:fixed;inset:0;max-width:none;background:#ff6a3d;color:#3a0a06;justify-content:center;align-items:center;text-align:center;z-index:5}
+#boom h1{font-size:84px}#boom p,#end p{font-size:21px;font-weight:700}
+#end{background:#ffc72e;color:#4a0f08}#end button{width:100%;max-width:320px;background:#8f1d14;color:#fff4d6;box-shadow:none}
+.spark{animation:s .25s infinite alternate}@keyframes s{to{opacity:.35}}
+@media(max-height:640px){#game{gap:6px;padding-block:8px}#who{padding-block:2px}#who svg{width:44px}#who b{font-size:21px}#lives{font-size:13px;gap:0 9px}#board{min-height:190px}#board i{line-height:1.1}#game .go{min-height:46px;font-size:18px}#to{gap:6px}#hint{line-height:1}}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}.pawn{transition:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="pot" viewBox="0 0 120 120">
+<path d="M70 26C72 10 88 8 96 14" fill="none" stroke="#3a0a06" stroke-width="5" stroke-linecap="round"/>
+<path class="spark" d="M97 1l4 8 9-2-5 8 6 7-9 0-3 9-5-8-9 2 5-8-6-6 9-1z" fill="#ffe14d"/>
+<path d="M30 42C44 20 84 18 100 44S108 104 74 112 18 104 14 80 20 56 30 42z" fill="#c98a45"/>
+<path d="M100 44C116 70 108 104 74 112 44 119 20 104 14 82 40 104 92 98 100 44z" fill="#a0642b"/>
+<path d="M36 46C44 34 58 30 68 31" fill="none" stroke="#e9b777" stroke-width="6" stroke-linecap="round"/>
+<circle cx="45" cy="66" r="9" fill="#fff"/><circle cx="76" cy="64" r="9" fill="#fff"/><circle cx="47" cy="68" r="4.5" fill="#2b0d06"/><circle cx="74" cy="66" r="4.5" fill="#2b0d06"/>
+<path d="M34 53l16 4M87 50l-16 5" stroke="#2b0d06" stroke-width="4" stroke-linecap="round"/><ellipse cx="61" cy="87" rx="10" ry="7" fill="#4a0f08"/></symbol></svg>
+<section id="menu"><svg viewBox="0 0 120 120"><use href="#pot"/></svg><h1>Gorący ziemniak</h1>
+<div id="names"></div><button id="add" class="alt">Dodaj gracza</button><button id="start" class="go">Zaczynamy</button>
+<p id="rules">Rzuć kostką 1–3 razy, wybierz kto następny i oddaj mu telefon. Lont pali się cały czas! Wybuch zabiera życie i cofa o 5 pól. Wygrywa pierwszy na polu 40 albo ostatni z życiem.</p></section>
+<section id="game" hidden><div id="who"><svg viewBox="0 0 120 120"><use href="#pot"/></svg><div><b id="nm"></b><span id="st"></span></div></div>
+<div id="board"></div><div id="lives"></div><p id="msg" aria-live="polite"></p>
+<button id="roll" class="go"></button><p id="hint">Podaj telefon do:</p><div id="to"></div></section>
+<section id="boom" hidden><h1>BUM!</h1><p id="bt"></p><button id="next" class="go"></button></section>
+<section id="end" hidden><svg viewBox="0 0 120 120"><use href="#pot"/></svg><h1 id="wn"></h1><p id="wt"></p><button id="again" class="go">Jeszcze raz</button><button id="back">Zmień graczy</button></section>
+<script>
+{
+const $=i=>document.getElementById(i),COL=['#ffc72e','#6fd3f5','#a5e05a','#ff9ecb','#c9a6ff','#ffffff','#ff9f43','#5fe0c0'];
+const F={4:['up','+2'],8:['fire','−4 s'],11:['cold','+5 s'],15:['down','−3'],18:['up','+2'],22:['fire','−4 s'],25:['cold','+5 s'],29:['down','−3'],32:['up','+2'],35:['fire','−4 s'],38:['down','−3']};
+const GOAL=40,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let names=['Gracz 1','Gracz 2','Gracz 3'],G=null,cool=0,ac;
+try{const n=JSON.parse(localStorage.gzNames);if(Array.isArray(n)&&n.length>1)names=n.slice(0,8).map(String)}catch{}
+const save=()=>{try{localStorage.gzNames=JSON.stringify(names)}catch{}};
+const beep=(f,d,v=.08,type='square')=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+addEventListener('click',()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume().catch(()=>{})}catch{}},true);
+const mk=(tag,txt,c)=>{const e=document.createElement(tag);e.textContent=txt;if(c)e.style.setProperty('--c',c);return e};
+const xy=n=>{const r=Math.floor((n-1)/5),c=(n-1)%5;return[r%2?4-c:c,7-r]};
+
+function menu(){
+  $('names').replaceChildren(...names.map((n,i)=>{const d=mk('div','',COL[i]),x=mk('input'),b=mk('button','✕');
+    x.id='n'+i;x.value=n;x.maxLength=12;x.setAttribute('aria-label','Imię gracza '+(i+1));x.oninput=()=>{names[i]=x.value;save()};x.onfocus=()=>x.select();
+    b.setAttribute('aria-label','Usuń gracza '+(i+1));b.hidden=names.length<3;b.onclick=()=>{names.splice(i,1);save();menu()};d.append(x,b);return d}));
+  $('add').hidden=names.length>7;
+}
+$('add').onclick=()=>{names.push('Gracz '+(names.length+1));save();menu()};
+
+for(let r=7;r>=0;r--)for(let c=0;c<5;c++){
+  const n=r*5+(r%2?4-c:c)+1,f=F[n],e=mk('i',n);
+  if(n===GOAL){e.className='goal';e.append(mk('b','Meta'))}else if(f){e.className=f[0];e.append(mk('b',f[1]))}
+  $('board').append(e);
+}
+const fuse=()=>rnd(12000,28000);
+function start(){
+  document.querySelectorAll('.pawn').forEach(e=>e.remove());
+  G={P:names.map((n,i)=>({n:n.trim()||'Gracz '+(i+1),pos:0,l:3})),h:rnd(0,names.length-1),rolls:0,phase:'play',left:fuse(),msg:'Ziemniak już się grzeje!'};
+  draw();
+}
+$('start').onclick=$('again').onclick=start;
+$('back').onclick=()=>{G=null;draw()};
+$('roll').onclick=()=>{
+  if(G?.phase!=='play'||G.rolls>2||Date.now()<cool)return;
+  cool=Date.now()+600;setTimeout(draw,620);
+  const p=G.P[G.h],d=rnd(1,6);G.rolls++;p.pos+=d;G.msg='Wypadło '+d;beep(300+d*60,.12);
+  const f=F[p.pos]?.[0];
+  if(f==='up'){p.pos+=2;G.msg+=' i jeszcze 2 pola do przodu'}
+  if(f==='down'){p.pos-=3;G.msg+=', dziura: 3 pola w tył'}
+  if(f==='cold'){G.left+=5000;G.msg+=', lont dłuższy o 5 s'}
+  if(f==='fire'){G.left=Math.max(1000,G.left-4000);G.msg+=', lont krótszy o 4 s!'}
+  if(p.pos>=GOAL){p.pos=GOAL;win(G.h,'Pierwszy ziemniak na mecie!')}
+  draw();
+};
+function win(i,t){G.phase='end';G.w=i;G.msg=t;[523,659,784].forEach((f,k)=>setTimeout(beep,k*130,f,.3))}
+function boom(){
+  const p=G.P[G.h];p.l--;p.pos=Math.max(0,p.pos-5);G.phase='boom';
+  G.msg=p.n+(p.l?': tracisz życie, zostało '+p.l+'. Cofasz się o 5 pól.':' odpada z gry!');
+  beep(55,1.2,.4,'sawtooth');buzz([400,80,400]);cool=Date.now()+700;draw();
+}
+$('next').onclick=()=>{
+  if(G?.phase!=='boom'||Date.now()<cool)return;
+  const on=G.P.filter(p=>p.l);
+  if(on.length===1)win(G.P.indexOf(on[0]),'Ostatni z życiem!');
+  else{G.h=follow();G.rolls=0;G.left=fuse();G.phase='play';G.msg='Nowy ziemniak!'}
+  draw();
+};
+const follow=()=>{let i=G.h;do i=(i+1)%G.P.length;while(!G.P[i].l);return i};
+function draw(){
+  $('menu').hidden=!!G;$('game').hidden=!G;$('boom').hidden=G?.phase!=='boom';$('end').hidden=G?.phase!=='end';
+  if(!G)return menu();
+  const p=G.P[G.h];
+  $('who').style.setProperty('--c',COL[G.h]);$('nm').textContent=p.n;
+  $('st').textContent=(p.pos?'Pole '+p.pos:'Na starcie')+' z 40, życia: '+p.l;
+  G.P.forEach((q,i)=>{
+    let e=$('w'+i);if(!e){e=mk('div',[...q.n][0].toUpperCase()+(/\d$/.test(q.n)?q.n.slice(-1):''),COL[i]);e.id='w'+i;e.className='pawn';$('board').append(e)}
+    e.hidden=!q.l||!q.pos;e.classList.toggle('on',i===G.h);
+    if(q.pos){const[c,r]=xy(q.pos),same=G.P.filter(o=>o.l&&o.pos===q.pos),k=same.indexOf(q),o=same.length>1?(k-(same.length-1)/2)*Math.min(14,40/same.length):0;
+      e.style.left=`calc(${c*20+10}% + ${o}px)`;e.style.top=r*12.5+6.25+'%'}
+  });
+  $('lives').replaceChildren(...G.P.map((q,i)=>{const s=mk('span',q.n+' '+q.l,COL[i]);if(!q.l)s.className='out';return s}));
+  $('msg').textContent=G.msg;
+  const left=3-G.rolls;$('roll').disabled=!left||Date.now()<cool;
+  $('roll').textContent=left?'Rzuć kostką (zostało '+left+')':'Koniec rzutów, oddawaj!';
+  $('hint').textContent=G.rolls?'Oddaj telefon, wybierz komu:':'Najpierw rzuć, potem oddasz telefon:';
+  $('to').replaceChildren(...G.P.flatMap((q,i)=>{if(i===G.h||!q.l)return[];const b=mk('button',q.n,COL[i]);b.disabled=!G.rolls;
+    b.onclick=()=>{if(G.phase!=='play'||!G.rolls)return;G.h=i;G.rolls=0;cool=Date.now()+600;setTimeout(draw,620);G.msg='Łap ziemniaka!';beep(700,.2);buzz(80);draw()};return[b]}));
+  $('bt').textContent=G.msg;
+  if(G.phase==='boom')$('next').textContent=G.P.filter(q=>q.l).length<2?'Kto wygrał?':'Dalej: '+G.P[follow()].n;
+  if(G.phase==='end'){$('wn').textContent=G.P[G.w].n+' wygrywa!';$('wt').textContent=G.msg}
+}
+let last=Date.now(),tick=0;
+setInterval(()=>{const now=Date.now(),d=now-last;last=now;
+  if(G?.phase!=='play'||document.hidden||d>1500)return; // zgaszony ekran wstrzymuje lont
+  G.left-=d;tick+=d;if(tick>500){tick=0;beep(900,.04,.05)}
+  if(G.left<=0)boom()},100);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({G}));
+const boot=d=>{G=d?.G||null;draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

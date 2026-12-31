@@ -1,5 +1,11 @@
 # 🥔 Gorący Ziemniak
 
+## Wersja na jeden telefon (bez serwera)
+
+Otwórz `telefon/index.html` w przeglądarce. Gracze podają sobie telefon. Nic nie trzeba instalować.
+
+## Wersja na wiele telefonów (z serwerem)
+
 Gra planszowa na telefony (2–8 graczy, każdy na swoim). Komputer jest serwerem.
 
 1. Zainstaluj [Node.js](https://nodejs.org) (18 lub nowszy).
